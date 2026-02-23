@@ -1,29 +1,88 @@
 # Weekly AI Paper Review - 2026-02-23
 
-> Auto-generated on 2026-02-23 23:13 UTC
+> Auto-generated on 2026-02-23 23:24 UTC
 
 ---
 
-## 1. VESPO: Variational Sequence-Level Soft Policy Optimization for Stable Off-Policy LLM Training
+## 1. Insidious Imaginaries: A Critical Overview of AI Speculations
 
-- **arXiv**: [2602.10693](https://arxiv.org/abs/2602.10693)
-- **PDF**: [Link](https://arxiv.org/pdf/2602.10693.pdf)
-- **HuggingFace Upvotes**: 153
+- **arXiv**: [2602.17383](https://arxiv.org/abs/2602.17383)
+- **PDF**: [Link](https://arxiv.org/pdf/2602.17383.pdf)
+- **Citations**: 1
 
-### Abstract
+### 한줄 요약
+AI에 대한 투기적 담론(AGI, ASI, 특이점 등)이 SF, 종교적 열망, 기업 이익, 기술유토피아주의와 어떻게 결합하여 위험한 '상상계(imaginaries)'를 형성하는지 비판적으로 조망한 논문이다.
 
-Training stability remains a central challenge in reinforcement learning (RL) for large language models (LLMs). Policy staleness, asynchronous training, and mismatches between training and inference engines all cause the behavior policy to diverge from the current policy, risking training collapse. Importance sampling provides a principled correction for this distribution shift but suffers from high variance; existing remedies such as token-level clipping and sequence-level normalization lack a unified theoretical foundation. We propose Variational sEquence-level Soft Policy Optimization (VESPO). By incorporating variance reduction into a variational formulation over proposal distributions, VESPO derives a closed-form reshaping kernel that operates directly on sequence-level importance weights without length normalization. Experiments on mathematical reasoning benchmarks show that VESPO maintains stable training under staleness ratios up to 64x and fully asynchronous execution, and delivers consistent gains across both dense and Mixture-of-Experts models. Code is available at https://github.com/FloyedShen/VESPO
+### 연구 배경 및 동기
+AI 연구자와 테크 업계는 초기부터 과장된 주장과 대담한 예측을 반복해왔다. AGI(인공일반지능), ASI(인공초지능), 기술적 특이점 등의 모호한 개념은 종말론적 경고부터 기술유토피아주의까지 광범위한 투기적 담론을 낳고 있다. 이러한 담론이 실존적 위험 연구(existential risk studies)와 효과적 이타주의(effective altruism) 운동을 통해 정책 결정과 기업 전략에까지 영향을 미치고 있어, 그 이면의 이데올로기와 이해관계를 체계적으로 비판할 필요가 제기되었다.
+
+### 핵심 방법론
+본 논문은 기술적 실험이 아닌 **비판적 문헌 분석** 방법론을 사용한다. 저자는 AI 투기적 담론을 세 축으로 해부한다: (1) SF 문학이 AI 연구에 미치는 양방향적 영향과 그 한계, (2) 계산주의(computationalism)에 기반한 AGI/ASI/특이점 개념의 '형이상학적' 문제, (3) 실존적 위험 연구의 기술유토피아주의 복합체—트랜스휴머니즘, 총체적 공리주의, 강한 장기주의(strong longtermism)—가 테크 산업의 이익과 어떻게 공명하는지를 추적한다. 특히 Nick Bostrom의 저작을 중심으로 개념적 모호성, 방법론적 결함, 윤리적 편향을 구체적으로 논증한다.
+
+### 주요 결과
+- 실존적 위험 연구 커뮤니티는 소득·인종·성별·국적 면에서 극도로 동질적(대부분 서구 부유층 백인 남성)이며, 소외 집단의 현실적 위험을 간과한다.
+- Open Philanthropy은 2012~2024년 사이 AI 위험 연구에 약 **4억 1,250만 달러**를 지원했으며, Elon Musk 등 테크 기업인이 주요 후원자이다.
+- Bostrom의 "취약한 세계 가설"(2019)은 AI 기반 전면 감시와 선제적 드론 공격을 해결책으로 제안하여 전체주의적 함의를 드러냈다.
+- 효과적 이타주의 운동 내에서 Sam Bankman-Fried의 금융사기(징역 25년), Benjamin Delo의 자금세탁 등 실질적 스캔들이 발생했다.
+
+### 한계점 및 향후 연구
+저자 스스로 인정하듯, 본 논문은 "비판적 지도(critical map)"를 제공하는 데 그치며 포괄적 대안 프레임워크 구축은 향후 과제로 남긴다. AI 투기적 담론이 예술, 교육, 문화 생산에 미치는 구체적 영향에 대한 심층 분석도 부족하다. 또한 비판 대상인 실존적 위험 연구와 효과적 이타주의 내부의 다양한 입장을 충분히 분화하지 못한 측면이 있다.
+
+### 실무 적용 가능성
+- **AI 정책 수립**: 투기적 시나리오에 기반한 규제보다 현재의 실증적 AI 피해(편향, 환경 비용, 노동 착취)에 우선순위를 두는 근거를 제공한다.
+- **AI 윤리 교육**: AI 담론의 이데올로기적 배경을 이해시키는 교육 자료로 활용 가능하다.
+- **기업 커뮤니케이션**: 테크 기업의 "AI가 세상을 구한다"식 기술해결주의적 수사를 비판적으로 평가하는 프레임워크를 제공한다.
+
+### 관련 논문
+1. **Cremer & Kemp (2021)** - "Democratising Risk: In Search of a Methodology to Study Existential Risk" — 실존적 위험 연구의 방법론적 민주화 필요성을 논증
+2. **Schuster & Woods (2021)** - *Calamity Theory: Three Critiques of Existential Risk* — 실존적 위험 이론에 대한 세 가지 비판적 관점 제시
+3. **Narayanan & Kapoor (2024)** - *AI Snake Oil* — AI의 과장된 주장과 실제 능력 간 괴리를 실증적으로 분석
+
+─────────────────────────────────────────────────
+📊 bkit Feature Usage
+─────────────────────────────────────────────────
+✅ Used: 없음 (직접 분석 리포트 작성)
+⏭️ Not Used: PDCA Skills, Agents, Task System (단일 분석 리포트 작성 요청으로 파이프라인 불필요)
+💡 Recommended: 다음 논문 분석 시 `bash run.sh`로 전체 파이프라인 실행 또는 `python3 src/publish.py`로 Wiki 발행
+─────────────────────────────────────────────────
 
 ---
 
-## 2. GLM-5: from Vibe Coding to Agentic Engineering
+## 2. Experiential Reinforcement Learning
 
-- **arXiv**: [2602.15763](https://arxiv.org/abs/2602.15763)
-- **PDF**: [Link](https://arxiv.org/pdf/2602.15763.pdf)
-- **HuggingFace Upvotes**: 81
+- **arXiv**: [2602.13949](https://arxiv.org/abs/2602.13949)
+- **PDF**: [Link](https://arxiv.org/pdf/2602.13949.pdf)
+- **HuggingFace Upvotes**: 63
 
-### Abstract
+### 한줄 요약
+강화학습에 '경험-성찰-내재화' 루프를 명시적으로 삽입하여, 희소 보상 환경에서 언어 모델의 학습 효율과 최종 성능을 크게 향상시키는 새로운 훈련 패러다임 ERL을 제안한다.
 
-We present GLM-5, a next-generation foundation model designed to transition the paradigm of vibe coding to agentic engineering. Building upon the agentic, reasoning, and coding (ARC) capabilities of its predecessor, GLM-5 adopts DSA to significantly reduce training and inference costs while maintaining long-context fidelity. To advance model alignment and autonomy, we implement a new asynchronous reinforcement learning infrastructure that drastically improves post-training efficiency by decoupling generation from training. Furthermore, we propose novel asynchronous agent RL algorithms that further improve RL quality, enabling the model to learn from complex, long-horizon interactions more effectively. Through these innovations, GLM-5 achieves state-of-the-art performance on major open benchmarks. Most critically, GLM-5 demonstrates unprecedented capability in real-world coding tasks, surpassing previous baselines in handling end-to-end software engineering challenges. Code, models, and more information are available at https://github.com/zai-org/GLM-5.
+### 연구 배경 및 동기
+대규모 언어 모델(LM)을 에이전트로 활용할 때, 환경으로부터의 피드백은 대개 희소하고 지연된다. 기존 RLVR(Reinforcement Learning with Verifiable Rewards)은 스칼라 보상만으로 정책을 최적화하므로, 모델이 실패 원인을 암묵적으로 추론해야 하며 이는 비효율적 탐색과 불안정한 학습으로 이어진다. 인간의 경험적 학습(Kolb, 2014)에서 영감을 받아, 피드백을 단순 수치 신호가 아닌 구조화된 행동 수정의 촉매로 전환하는 방법이 필요했다.
+
+### 핵심 방법론
+ERL은 세 단계로 구성된다. (1) **첫 번째 시도**: 모델이 과제에 대한 초기 응답을 생성하고 환경 피드백을 수신한다. (2) **자기 성찰(Self-Reflection)**: 첫 시도, 피드백, 그리고 에피소드 간 축적된 성찰 메모리를 조건으로 개선 방향을 기술하는 성찰문을 생성한다. 이 성찰을 바탕으로 두 번째 개선된 시도를 수행한다. (3) **내재화(Internalization)**: 성공적인 두 번째 시도를 선택적 증류(selective distillation)를 통해 기본 정책에 통합한다. 핵심은 배포 시 성찰 없이도 개선된 행동을 재현할 수 있도록 `L_distill(θ) = -E[I(r>0) log πθ(y²|x)]`로 학습하는 것이다. 또한 게이팅 메커니즘으로 첫 시도가 실패한 경우에만 성찰을 활성화하여 안정성을 확보한다.
+
+### 주요 결과
+Qwen3-4B-Instruct와 Olmo-3-7B-Instruct 두 모델에서 세 가지 벤치마크를 평가했다. **Sokoban**에서 Qwen3 기준 RLVR 0.06 → ERL 0.87로 **+81%** 향상, **FrozenLake**에서 0.86 → 0.94로 **+27%** 향상, **HotpotQA**에서 0.45 → 0.56으로 **+11%** 향상을 달성했다. 벽시계 시간 기준으로도 ERL이 더 빠르게 높은 보상에 도달하며, 성찰 제거 시 최대 -0.34, 메모리 제거 시 최대 -0.08의 성능 저하가 관찰되어 각 구성요소의 기여가 검증되었다.
+
+### 한계점 및 향후 연구
+Olmo 모델의 Sokoban 환경에서 메모리 제거 변형이 오히려 약간 더 나은 성능을 보여, 모델의 자기 성찰 능력이 부족하거나 환경이 복잡할 때 부정확한 성찰이 축적되어 오히려 해가 될 수 있음을 시사한다. 또한 HotpotQA처럼 비교적 균질한 상호작용 패턴에서는 개선 폭이 제한적이다. 향후 검색 기반 에이전트 메모리 시스템으로의 확장과 온-폴리시 증류 목적함수 적용이 제안된다.
+
+### 실무 적용 가능성
+LLM 기반 에이전트(고객 지원 봇, 코드 생성 에이전트, 자율 웹 탐색 등)의 강화학습 훈련 시 ERL을 적용하면, 특히 피드백이 희소한 복잡한 다단계 환경에서 학습 효율을 크게 개선할 수 있다. 배포 시 추가 추론 비용 없이 성능이 유지되므로 실용적이다.
+
+### 관련 논문
+- **Reflexion** (Shinn et al., 2023): 추론 시점에서 언어적 자기 성찰을 활용하는 에이전트 프레임워크
+- **Search-R1** (Jin et al., 2025): 강화학습으로 검색 엔진 활용을 학습하는 LLM 훈련 방법
+- **DeepSeek-R1** (Guo et al., 2025): 강화학습을 통해 LLM의 추론 능력을 향상시키는 연구
+
+─────────────────────────────────────────────────
+📊 bkit Feature Usage
+─────────────────────────────────────────────────
+✅ Used: SessionStart Hook
+⏭️ Not Used: PDCA Skills (직접 논문 분석 요청으로 파이프라인 불필요), Agents (단일 분석 태스크), Task System (단일 작업)
+💡 Recommended: 분석 결과를 Wiki에 발행하려면 `python3 src/publish.py` 실행
+─────────────────────────────────────────────────
 
 ---
