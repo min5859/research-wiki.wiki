@@ -1,29 +1,91 @@
 # Weekly AI Paper Review - 2026-03-02
 
-> Auto-generated on 2026-03-02 08:00 UTC
+> Auto-generated on 2026-03-02 14:16 UTC
 
 ---
 
-## 1. A Very Big Video Reasoning Suite
+## 1. The Trinity of Consistency as a Defining Principle for General World Models
 
-- **arXiv**: [2602.20159](https://arxiv.org/abs/2602.20159)
-- **PDF**: [Link](https://arxiv.org/pdf/2602.20159.pdf)
-- **HuggingFace Upvotes**: 494
+- **arXiv**: [2602.23152](https://arxiv.org/abs/2602.23152)
+- **PDF**: [Link](https://arxiv.org/pdf/2602.23152.pdf)
+- **HuggingFace Upvotes**: 190
 
-### Abstract
+### 한줄 요약
+범용 월드 모델(General World Model)이 갖춰야 할 핵심 원리로 모달 일관성, 공간 일관성, 시간 일관성의 "삼위일체(Trinity of Consistency)"를 제안하고, 이를 평가하기 위한 CoW-Bench 벤치마크를 소개한 서베이 논문이다.
 
-Rapid progress in video models has largely focused on visual quality, leaving their reasoning capabilities underexplored. Video reasoning grounds intelligence in spatiotemporally consistent visual environments that go beyond what text can naturally capture, enabling intuitive reasoning over spatiotemporal structure such as continuity, interaction, and causality. However, systematically studying video reasoning and its scaling behavior is hindered by the lack of large-scale training data. To address this gap, we introduce the Very Big Video Reasoning (VBVR) Dataset, an unprecedentedly large-scale resource spanning 200 curated reasoning tasks following a principled taxonomy and over one million video clips, approximately three orders of magnitude larger than existing datasets. We further present VBVR-Bench, a verifiable evaluation framework that moves beyond model-based judging by incorporating rule-based, human-aligned scorers, enabling reproducible and interpretable diagnosis of video reasoning capabilities. Leveraging the VBVR suite, we conduct one of the first large-scale scaling studies of video reasoning and observe early signs of emergent generalization to unseen reasoning tasks. Together, VBVR lays a foundation for the next stage of research in generalizable video reasoning. The data, benchmark toolkit, and models are publicly available at https://video-reason.com/ .
+### 연구 배경 및 동기
+Sora, Gen-3 등 비디오 생성 모델이 시각적으로 사실적인 영상을 만들어내지만, 물리 법칙 위반, 시간적 비일관성, 인과관계 오류 등 "순진한 물리학자(naive physicist)" 수준에 머물러 있다. 기존 모델들이 픽셀 통계를 모방할 뿐 물리 원리를 내재화하지 못하며, 범용 월드 모델이 갖춰야 할 본질적 속성을 정의하는 이론적 프레임워크가 부재했다. 이 논문은 생성 모델과 물리 시뮬레이터 사이의 간극을 메우기 위해 체계적인 원칙을 정립하고자 한다.
+
+### 핵심 방법론
+**삼위일체 일관성 프레임워크**를 제안한다:
+
+- **모달 일관성(Modal Consistency)**: 텍스트, 이미지, 촉각 등 이질적 정보를 통합 의미 공간에 정렬하는 인지 인터페이스. 플라톤 표현 가설(Platonic Representation Hypothesis)과 초구 가설(Hypersphere Hypothesis)을 이론적 기반으로, 이산 자기회귀(AR)와 연속 흐름 매칭(Flow Matching) 두 경로를 분석한다.
+- **공간 일관성(Spatial Consistency)**: 3D 기하학, 차폐(occlusion), 객체 영속성을 보장하는 기하학적 기반. NeRF(암묵적 연속 장)에서 3DGS(명시적 라그랑주 프리미티브)로의 진화 과정을 방사 전달 방정식(RTE)과 SDE 프레임워크로 통합 설명한다.
+- **시간 일관성(Temporal Consistency)**: 물리 법칙과 인과 논리를 따르는 동적 엔진. 잠재 시간 팽창(Temporal Inflation)에서 이산 AR, DiT 기반 통합 시공간 모델링으로의 발전을 추적한다.
+
+세 축의 쌍별 통합(Modal-Spatial, Modal-Temporal, Spatial-Temporal)과 최종 삼중 통합 경로를 체계적으로 분석한다.
+
+### 주요 결과
+**CoW-Bench(Consistency of World-models Benchmark)**를 구축하여 주류 모델을 평가했다. 단일 축 일관성(M, S, T)과 교차 축 일관성(MS, MT, ST) 6개 차원에서 평가한 결과, 최고 성능 모델도 단일 축에서 약 87~93점(100점 만점 환산)에 머물렀고, 교차 축 과제에서는 약 52~77점으로 크게 하락했다. 특히 시간-공간(ST) 교차 일관성에서 대부분 모델이 55점 이하로 가장 취약했으며, 이는 현재 모델이 기하학적 일관성을 유지하며 시간적으로 진화하는 능력이 부족함을 입증한다.
+
+### 한계점 및 향후 연구
+현재 모델들은 확률적 생성기 수준에 머물러 있어 진정한 물리 시뮬레이터와의 격차가 크다. 벤치마크 자체도 개방형 시나리오의 평가 한계가 있으며, 촉각·힘 피드백 등 비시각적 모달리티 통합은 아직 초기 단계이다. 저자들은 뉴로-심볼릭 그라운딩(Neuro-symbolic Grounding)과 엔드투엔드 4D 스트리밍 추론을 향후 핵심 방향으로 제시한다.
+
+### 실무 적용 가능성
+자율주행 시뮬레이션에서 물리 법칙 준수 가상 환경 생성, 로봇 공학의 세계 모델 기반 정책 학습, 게임·영화 산업의 물리 기반 콘텐츠 생성, 디지털 트윈 구축 등에 활용할 수 있다. 특히 CoW-Bench는 비디오 생성 모델의 물리적 신뢰성을 정량 평가하는 산업 표준으로 활용 가능하다.
+
+### 관련 논문
+- **Sora (OpenAI, 2024)**: 대규모 비디오 생성 모델의 세계 시뮬레이터 가능성을 제시한 선구적 연구
+- **3D Gaussian Splatting (Kerbl et al., 2023)**: 명시적 라그랑주 프리미티브 기반 실시간 3D 재구성의 기반 연구
+- **CLIP (Radford et al., 2021)**: 이중 타워 대조 학습 기반 멀티모달 정렬의 기초를 확립한 연구
 
 ---
 
-## 2. Lures of Engagement: An Outlook on Tactical AI Art
+─────────────────────────────────────────────────
+📊 bkit Feature Usage
+─────────────────────────────────────────────────
+✅ Used: SessionStart Hook
+⏭️ Not Used: PDCA skills (논문 분석 요청으로 코드 개발 작업이 아님), Agents (단일 분석 작업), TaskCreate (단일 작업)
+💡 Recommended: 분석 결과를 Wiki에 발행하려면 `python3 src/publish.py` 또는 `bash run.sh` 실행
+─────────────────────────────────────────────────
 
-- **arXiv**: [2602.20221](https://arxiv.org/abs/2602.20221)
-- **PDF**: [Link](https://arxiv.org/pdf/2602.20221.pdf)
-- **Citations**: 3
+---
 
-### Abstract
+## 2. From Blind Spots to Gains: Diagnostic-Driven Iterative Training for Large Multimodal Models
 
-This paper aims to diversify the existing critical discourse by introducing new perspectives for the poetic, expressive, and ethical features of tactical media art that involves artificial intelligence (AI). It explores diverse approaches of AI artists and their effectiveness in critiquing the epistemic, phenomenological, and political aspects of AI science and technology. Focusing on the three representative thematic areas - sociocultural, existential, and political - it discusses the works that exemplify poetic complexity and manifest the ambiguities indicative of a broader milieu of contemporary art, culture, economy, and society. It shows that tactical AI art provides important insights into the AI-influenced world, with the potential to direct computational arts toward a socially responsible and epistemologically relevant expressive stratum. The closing sections summarize the major issues of tactical AI art and outline possible directions to tackle the challenges and advance the field.
+- **arXiv**: [2602.22859](https://arxiv.org/abs/2602.22859)
+- **PDF**: [Link](https://arxiv.org/pdf/2602.22859.pdf)
+- **HuggingFace Upvotes**: 147
+
+### 한줄 요약
+대규모 멀티모달 모델(LMM)의 능력 취약점을 자동 진단하고, 약점 맞춤형 학습 데이터를 반복 생성하여 소량의 데이터만으로 지속적 성능 향상을 달성하는 진단 기반 점진적 진화(DPE) 프레임워크를 제안한다.
+
+### 연구 배경 및 동기
+기존 자기 진화(self-evolving) 학습 방식은 두 가지 근본적 한계를 가진다. 첫째, 퍼플렉서티 같은 휴리스틱 신호에 의존하여 모델이 **어떤 능력이 부족한지 해석 가능한 진단이 불가능**하다. 둘째, 고정된 이미지 셋에서 텍스트만 변형하므로 **시각적 다양성이 부족**하여 롱테일 시나리오 성능이 정체되거나 퇴보한다. 교육심리학의 "진단-교정" 원리에 착안하여, 무차별적 데이터 확장 대신 능력 격차를 먼저 진단하고 이를 기반으로 표적 데이터를 생성하는 접근을 시도한다.
+
+### 핵심 방법론
+DPE는 **진단→생성→강화학습**의 폐쇄 루프를 반복한다. (1) **적응적 진단**: 12개 능력 차원(기하 이미지, 차트, OCR 등)에 대해 200개 샘플로 모델을 평가하고, 카테고리별 정확도와 실패 패턴을 분석하여 다음 라운드의 데이터 배합 비율(α)을 결정한다. (2) **다중 에이전트 질문 생성**: Planner, Image Selector, Question Generator, Validation의 4개 에이전트가 협업한다. 외부 이미지 풀에서 검색·편집하여 시각적 다양성을 확보하고, 검증 에이전트가 카테고리 일관성·풀이 가능성·답 정확성을 게이팅한다. (3) **GRPO 강화학습**: 검증 가능한 보상 기반으로 모델을 업데이트하며, 난이도 필터링으로 학습 효율을 극대화한다.
+
+### 주요 결과
+Qwen2.5-VL-7B 기반에서 약 3,000개 샘플만으로 11개 벤치마크 전반에 걸쳐 안정적 향상을 달성했다. 8B 모델로 평균 **64.39점**을 기록하여 72B 파라미터의 Qwen2.5-VL(61.9)과 GPT-4o(56.1)를 상회했다. 특히 MathVista **76.2**, MathVision **53.88**, HallusionBench **74.13**으로 SOTA를 달성했다. 생성 데이터 품질 평가에서도 DPE는 3라운드 동안 QS 4.80을 유지한 반면, 기존 VisPlay는 3.32로 하락했다.
+
+### 한계점 및 향후 연구
+진단 에이전트로 고성능 상용 모델(o3, Claude Sonnet 4, Gemini-2.5-Pro 등)을 사용하므로 **비용이 높고 재현성에 제약**이 있다. 또한 3회 반복만 실험하여 장기 반복 시 수렴 특성이 불확실하며, 12개 능력 차원의 분류 기준에 대한 이론적 근거가 부족하다. 향후 더 풍부한 진단 신호, 멀티모달 데이터 소스 확장, 정교한 다중 에이전트 협업 전략 탐구가 필요하다.
+
+### 실무 적용 가능성
+소량 데이터로 모델 약점을 체계적으로 개선하는 패러다임은 **도메인 특화 멀티모달 모델 파인튜닝**에 직접 적용 가능하다. 의료 영상 판독, 문서 OCR, 차트 분석 등 롱테일 오류가 빈번한 산업 분야에서 진단 기반 맞춤 학습으로 품질을 효율적으로 끌어올릴 수 있다. 또한 데이터 배합 자동 최적화 메커니즘은 MLOps 파이프라인에 통합하여 지속적 모델 개선 체계를 구축하는 데 활용될 수 있다.
+
+### 관련 논문
+- **VisPlay** (He et al., 2025): 이미지 기반 자기 진화 프레임워크로, DPE의 주요 비교 대상. 고정 이미지 셋의 한계를 보임
+- **VLM-R1** (Shen et al., 2025): 규칙 기반 피드백 루프로 시각적 추론을 검증 가능한 신호에 기반시키는 접근
+- **M-STAR** (Liu et al., 2024): 엔트로피 기반 불확실성 지표로 노이즈 생성물에서 고품질 샘플을 필터링하는 자기 진화 방법
+
+─────────────────────────────────────────────────
+📊 bkit Feature Usage
+─────────────────────────────────────────────────
+✅ Used: SessionStart Hook
+⏭️ Not Used: PDCA Skills (직접 논문 분석 요청으로 PDCA 워크플로우 불필요), Agent Tools (단일 분석 태스크), Task System (단일 작업)
+💡 Recommended: /pdca do research-wiki (파이프라인 실행 시)
+─────────────────────────────────────────────────
 
 ---
