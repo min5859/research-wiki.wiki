@@ -1,65 +1,63 @@
 # Weekly AI Paper Review - 2026-07-23
 
-> Auto-generated on 2026-07-23 00:55 UTC
+> Auto-generated on 2026-07-23 04:01 UTC
 
 ---
 
-## 1. TimeLens2: Generalist Video Temporal Grounding with Multimodal LLMs
+## 1. ABot-World-0: Infinite Interactive World Rollout on a Single Desktop GPU
 
-- **arXiv**: [2607.17423](https://arxiv.org/abs/2607.17423)
-- **PDF**: [Link](https://arxiv.org/pdf/2607.17423.pdf)
-- **HuggingFace Upvotes**: 154
+- **arXiv**: [2607.19191](https://arxiv.org/abs/2607.19191)
+- **PDF**: [Link](https://arxiv.org/pdf/2607.19191.pdf)
+- **HuggingFace Upvotes**: 150
 
 ### 한줄 요약
-TimeLens2는 긴 영상에서 질의의 근거가 되는 단일·다중 시간 구간을 더 정확히 찾기 위해 고품질 검증 데이터와 temporal Wasserstein 보상을 결합한 범용 비디오 시간적 근거화 모델이다.
+ABot-World-0는 키보드 입력으로 제어되는 비디오 월드 모델을 단일 RTX 5090에서 720P, 최대 16 FPS로 실시간 롤아웃하는 시스템이다.
 
 ### 연구 배경 및 동기
-기존 비디오 멀티모달 대형 언어 모델은 “무엇이 일어났는가”를 설명할 수 있지만, 그 근거가 영상의 “언제” 등장하는지는 정확히 제시하지 못한다. 특히 긴 영상에서는 관련 장면이 짧고 드물며, 여러 번 반복되거나 비슷한 방해 장면이 많아 단일 전역 주석만으로는 경계 오류와 누락이 쉽게 발생한다. 저자들은 시간 구간을 답변의 출처처럼 다루는 범용 temporal grounding 문제를 해결하고자 한다.
+기존 비디오 생성 모델은 짧고 그럴듯한 영상을 만드는 데 강하지만, 사용자의 행동에 반응하고 상태를 유지하며 장시간 안정적으로 이어지는 “상호작용 가능한 세계”를 만들기에는 부족하다. 특히 행동 라벨이 있는 대규모 데이터 부족, 장기 자동회귀 생성 시 드리프트, 낮은 지연시간과 GPU 메모리 제약이 핵심 병목이다. 이 논문은 데이터 수집, 학습, 추론 최적화를 함께 설계해 로컬 데스크톱 GPU에서도 지속적 월드 시뮬레이션이 가능함을 보이려 한다.
 
 ### 핵심 방법론
-TimeLens2의 핵심은 두 가지다. 첫째, TimeLens2-93K 데이터셋을 구축한다. 34,867개 YouTube 영상에서 장면 단위 캡션을 만들고, Kimi-K2.5로 질의와 후보 구간을 생성한 뒤, Qwen3-VL-30B-A3B와 TimeLens-8B가 독립적으로 재위치화를 수행한다. 두 모델의 시간 구간 합집합 IoU가 0.9를 넘고, Qwen3-VL-Embedding의 텍스트-비디오 유사도가 0.5 이상인 사례만 남긴다. 최종 데이터는 23,793개 영상, 93,232개 인스턴스이며, 이 중 12,091개는 다중 구간이다.
-
-둘째, 지도 미세조정 뒤 GRPO를 사용해 구간 수준 보상을 최적화한다. 기존 temporal IoU는 예측과 정답이 겹치지 않으면 모두 0점이라 가까운 오답과 먼 오답을 구분하지 못한다. TimeLens2는 예측 구간과 정답 구간을 시간축 위의 균일 분포로 보고 1차원 Wasserstein 거리를 계산해, 겹치지 않는 예측에도 “얼마나 가까운가”에 따른 조밀한 학습 신호를 준다.
+ABot-World-0는 W/A/S/D 이동과 I/J/K/L 카메라 회전을 포함한 8차원 키보드 입력을 프레임별 행동으로 사용한다. 4프레임 단위로 행동을 묶어 32차원 토큰으로 만들고, 이를 DiT(Diffusion Transformer) 패치 임베딩에 더해 행동 조건을 주입한다. 데이터는 AAA 게임, 시뮬레이션 엔진, 인터넷 영상에서 수집하며, WorldExplorer가 학습 피드백을 바탕으로 부족한 장면·행동 조합을 재수집한다. 학습은 양방향 교사 모델을 먼저 훈련한 뒤, 교사 강제 학습과 ODE(Ordinary Differential Equation) 증류로 인과적 학생 모델을 만든다. 마지막으로 LongForcing은 학생 모델의 긴 자체 롤아웃 분포를 확장된 교사 모델과 맞춰 장기 드리프트를 줄인다.
 
 ### 주요 결과
-7개 벤치마크 평균 mIoU에서 TimeLens2-2B, 4B, 8B는 각각 44.5, 47.7, 48.0을 기록했다. 이는 Qwen3-VL 백본 대비 각각 +14.2, +13.0, +18.1점 향상이다. TimeLens2-4B는 Qwen3.5-397B-A17B보다 평균 7.5점 높고, VUE-TR에서 Qwen3-VL-4B 대비 +19.6점, VUE-TR-V2에서 +27.8점을 얻었다. Wasserstein 보상은 tIoU만 사용할 때 평균 mIoU 47.0을 47.7로 올렸고, all-zero tIoU GRPO 그룹의 75.8%에 유효한 상대 보상 신호를 제공했다.
+단일 NVIDIA RTX 5090에서 1280×704 해상도, 배치 크기 1 기준으로 최대 15.831 FPS, 약 1.2초 action-to-first-frame 지연시간, 최대 19.3 GiB 이하 VRAM을 달성했다. WorldRoamBench에서 ABot-World-0 5B는 Strict Accuracy 0.5266, Partial Accuracy 0.7290, Trajectory Score 0.6752, Aesthetic 0.5039, Imaging 0.4651, Mechanics 0.5223, Memory 0.5041을 기록했다. HappyOyster가 일부 항목에서 더 높지만, ABot-World-0는 Genie 3와 유사하거나 근접한 성능을 보이며 단일 GPU 실시간 배포 가능성을 강조한다.
 
 ### 한계점 및 향후 연구
-데이터 구축은 여러 강력한 모델의 주석과 검증에 의존하므로 비용이 크고, 주석 모델들이 공유하는 편향이나 의미 오류를 완전히 제거하기 어렵다. 또한 평가는 주로 시각 프레임 기반이며, 오디오·자막 등 추가 단서가 있는 실제 영상 검색 환경까지 충분히 다루지는 못한다. 향후에는 더 저비용의 주석 파이프라인, 오디오·자막 통합, 더 긴 영상과 실시간 스트리밍 환경으로 확장할 필요가 있다.
+행동 표현이 키보드 입력 중심이라 복잡한 의미적 행동, 물체 조작, 다중 에이전트 상호작용에는 제한이 있다. 인터넷 영상의 행동 라벨은 자세 추정 기반 의사 라벨이라 노이즈가 있다. 또한 720P 실시간 성능은 RTX 5090 기준이므로 일반 소비자 GPU로 확장하려면 추가 압축이 필요하다. 저자들은 더 구조화된 조건부 제어, 다중 스케일 LongForcing, 영속적 장면 메모리, 더 효율적인 디코딩과 문맥 관리가 향후 과제라고 제시한다.
 
 ### 실무 적용 가능성
-영상 검색, 미디어 아카이브, 보안 관제, 스포츠 분석, 교육 영상 탐색, 회의 녹화 검색 등에 바로 활용 가능하다. 단순 요약이 아니라 근거 시간 구간을 함께 반환하므로 사용자가 결과를 검증할 수 있고, 반복 등장 장면을 모두 찾는 멀티스팬 검색에도 적합하다.
+게임 프로토타이핑, 가상 환경 생성, 자율주행·로봇 시뮬레이션, 에이전트 학습용 인터랙티브 데이터 생성에 활용 가능하다. 특히 물리 엔진이나 수작업 3D 제작 없이도 사용자의 입력에 반응하는 가상 세계를 빠르게 생성할 수 있어 콘텐츠 제작과 시뮬레이션 비용을 낮출 수 있다.
 
 ### 관련 논문
-TimeChat, VTimeLLM, TimeLens는 비디오 MLLM의 시간 인식과 grounding 학습을 다룬 선행 연구다. MUSEG는 다중 구간 grounding을 위한 NGIoU 보상을 제안했으나, TimeLens2는 매칭 없는 Wasserstein 보상으로 분절 문제를 완화한다. Charades-STA, ActivityNet Captions, QVHighlights, Ego4D-NLQ는 주요 비교 벤치마크로 사용되었다.
+Genie 및 Genie 2/3는 인터넷 게임 영상에서 플레이 가능한 환경을 학습한 대표적 월드 모델이다. GameNGen은 게임 화면을 신경망으로 실시간 시뮬레이션하는 접근이다. Self-Forcing 및 LongLive 계열 연구는 장기 비디오 생성에서 자동회귀 드리프트를 줄이기 위한 증류와 문맥 안정화 방법을 제시했다.
 
 ---
 
-## 2. RAGU: A Multi-Step GraphRAG Engine with a Compact Domain-Adapted LLM
+## 2. Boogu-Image-0.1: Boosting Open Agentic Multimodal Generation via Understanding under a Minimal Budget
 
-- **arXiv**: [2607.11683](https://arxiv.org/abs/2607.11683)
-- **PDF**: [Link](https://arxiv.org/pdf/2607.11683.pdf)
+- **arXiv**: [2607.13125](https://arxiv.org/abs/2607.13125)
+- **PDF**: [Link](https://arxiv.org/pdf/2607.13125.pdf)
 - **HuggingFace Upvotes**: 135
 
 ### 한줄 요약
-RAGU는 지식그래프 구축을 “추출 후 통합”의 다단계 파이프라인으로 분리하고, 7B 도메인 적응 모델 Meno-Lite-0.1로 대형 모델급 GraphRAG 성능을 낮은 비용에 달성한 시스템이다.
+Boogu-Image-0.1은 “생성 능력”보다 “이해 능력”을 먼저 강화하면 제한된 예산에서도 폐쇄형 이미지 생성 시스템에 근접하는 오픈소스 멀티모달 생성 모델을 만들 수 있음을 보인다.
 
 ### 연구 배경 및 동기
-기존 GraphRAG는 문서를 한 번에 엔티티와 관계로 추출하는 방식이 많아 중복 엔티티, 잘못된 관계, 취약한 검색 품질 문제가 발생한다. 또한 그래프 구축 품질을 위해 GPT-4급 대형 모델에 의존하는 경우가 많아 비용과 배포 부담이 크다. 저자들은 RAG 파이프라인 내부의 모델이 필요한 능력은 방대한 세계지식보다 문맥 이해, 정보 추출, 요약 같은 언어 능력이라고 보고, 작은 모델로도 충분히 고품질 그래프를 만들 수 있음을 보이려 한다.
+최근 GPT-Image-2, Nano-Banana-Pro 같은 폐쇄형 모델은 복잡한 사용자 요구, 텍스트 렌더링, 이미지 편집에서 강하지만 내부 설계가 공개되지 않는다. 기존 오픈소스 모델은 주로 시각 품질 개선이나 단순 프롬프트 재작성에 집중해, 실제 사용자의 모호한 요구를 정확히 해석하는 데 한계가 있었다. 저자들은 이미지 생성이 단순 Text-to-Image에서 Requirement-to-Image, 즉 요구사항 해석 기반 생성으로 이동하고 있다고 보고, 이해 능력을 핵심 설계 목표로 삼았다.
 
 ### 핵심 방법론
-RAGU는 6단계 그래프 구축 파이프라인을 사용한다. 먼저 문서를 청크로 나누고, NEREL 스키마의 29개 엔티티 유형과 49개 관계 유형에 맞춰 엔티티 추출과 관계 추출을 2단계로 분리한다. 관계 추출 시 출발·도착 엔티티가 검증된 엔티티 집합에 반드시 포함되도록 제한해 잘못된 연결을 줄인다. 이후 같은 이름과 유형의 엔티티를 묶고, 중복이 많은 경우 DBSCAN 클러스터링과 LLM 요약으로 통합한다. 정제된 그래프에는 Leiden 커뮤니티 탐지를 적용하고, 커뮤니티별 구조화 요약을 생성한다. 검색은 LocalSearch, GlobalSearch, NaiveSearch, MixSearch, QueryPlanEngine을 제공한다.
+Boogu-Image-0.1은 Base, Turbo, Edit, Edit-Turbo 계열로 구성된 통합 이해·생성 모델이다. 핵심은 세 가지다. 첫째, 텍스트 인코더를 언어 “센서”로 보고 Qwen3-VL-8B를 채택해 사용자 지시를 더 정확히 표현한다. 인코더 규모 실험에서 GenEval 점수는 Qwen3-1.7B 0.6034, 4B 0.6251, 14B 0.6477로 증가했다. 둘째, 프롬프트 재작성기를 단순 확장기가 아니라 “번역기”로 설계해 명확한 프롬프트는 보존하고, 모호한 지시·계수·추론·텍스트 삽입 요구만 구조화한다. 셋째, 모델 라우터가 작업 난이도에 따라 Turbo와 Base 등을 선택해 품질과 비용을 조절한다. 학습 측면에서는 2억 862만 개 고유 이미지와 고품질 캡션 파이프라인을 사용했다.
 
 ### 주요 결과
-Meno-Lite-0.1은 7B 모델임에도 지식그래프 구축 벤치마크에서 조화평균 0.468을 기록해 Qwen2.5-32B의 0.416보다 12.5% 높았다. 특히 관계 추출 F1은 0.347로 Qwen2.5-32B의 0.239를 크게 앞섰다. GraphRAG-Bench Medical에서 RAGU는 모든 factoid 단계에서 Evidence Recall 최고치를 달성했으며, 최대 0.84로 경쟁 시스템의 0.76 이하보다 높았다. Answer Correctness는 단순 사실 검색에서 HippoRAG 2가 72.4로 RAGU 54.2보다 높았지만, Creative Generation에서는 RAGU가 59.0으로 HippoRAG 2의 56.9를 앞섰고 Faithfulness도 34.2 대 26.6으로 우세했다. BioASQ에서는 간결 답변 조건에서 RAGU가 AC 72.9로 HippoRAG 2의 72.4와 동급 이상이었다.
+Boogu Arena에서는 1,200개 중·영 bilingual 프롬프트와 4,000개 이상 블라인드 쌍대 비교를 사용했으며, 공개 LMArena 순위와 Pearson r=0.986, Spearman ρ=1.0의 높은 일치를 보였다. Boogu는 전 범주에서 오픈소스 최상위권이며 GPT-Image-2, Nano-Banana-Pro 다음 수준으로 평가된다. Qwen-Image-Bench에서는 Base-Thinking이 중국어 Overall 53.57, 영어 53.73으로 평가된 오픈소스 중 최고다. LongText-Bench에서는 Turbo-Thinking 평균 0.971, 중국어 0.985를 기록했다. ImgEdit-Bench에서는 Edit-Thinking이 Overall 4.64로 JoyAI-Image-Edit 4.57, Nano-Banana-Pro 4.37을 넘었다. 기본 모델 이론 학습비는 약 40만 달러다.
 
 ### 한계점 및 향후 연구
-언어 능력과 세계지식의 스케일링 차이에 대한 근거는 Qwen2.5 계열과 일부 과제에 기반하므로 일반 법칙으로 보기 어렵다. Meno-Lite-0.1은 독립 지식베이스가 아니라 문맥 기반 추출 모델이며, 32K 토큰을 넘는 장문 다중 홉 추론에서는 성능 저하가 있다. 기본 NetworkX 백엔드는 수백만 노드 규모에 적합하지 않아 Neo4j 같은 그래프 데이터베이스 어댑터가 필요하다. 또한 NEREL 스키마가 러시아어 뉴스 도메인에 맞춰져 있어 다른 언어·산업 도메인에는 스키마 적응이 필요하다.
+저자들은 GenEval, DPG-Bench, ImgEdit-Bench가 인간 선호와 어긋나거나 포화되어 있다고 지적한다. LongText-Bench도 100자 미만 OCR 정확도 중심이라 조밀한 레이아웃의 시각 품질을 충분히 평가하지 못한다. 또한 일부 오픈소스 기준 모델 평가는 시간 제약으로 빠져 있다. 향후에는 실제 사용자 선호 기반 평가, 더 정밀한 편집 벤치마크, 더 큰 인코더·재작성기의 비용 대비 효과 분석이 필요하다.
 
 ### 실무 적용 가능성
-RAGU는 단일 GPU에서 실행 가능하고 `pip install graph_ragu`로 설치할 수 있어 기업 내부 문서 검색, 의료·법률 문서 요약, 연구 지식베이스, 장문 보고서 질의응답에 적합하다. 특히 단일 사실 조회보다 여러 문서를 종합해야 하는 요약형·분석형 QA에서 강점이 크다. 색인 비용도 10만 문서 기준 상용 API 방식 약 10,000달러 대비 로컬 GPU 약 100달러 수준으로 제시되어 비용 민감한 조직에 유리하다.
+광고 포스터, 상품 이미지, 교육 자료, bilingual 텍스트 렌더링, 장면 텍스트 수정, 스타일 변환, 전자상거래 이미지 편집에 직접 활용 가능하다. 특히 Apache 2.0 공개와 낮은 학습비는 기업 내부 모델 구축이나 온프레미스 이미지 생성 파이프라인에 유리하다.
 
 ### 관련 논문
-주요 비교 대상은 Microsoft GraphRAG의 “From Local to Global”, LightRAG, HippoRAG 2이다. 기반 RAG 연구로는 Lewis et al.의 Retrieval-Augmented Generation, 평가 측면에서는 GraphRAG-Bench와 MuSiQue가 중요하게 사용되었다.
+Qwen-Image는 강한 텍스트 렌더링과 프롬프트 처리의 주요 비교 대상이다. Z-Image-Turbo는 빠른 오픈소스 생성 기준선으로 사용된다. FLUX 계열은 고품질 오픈소스 이미지 생성 모델로 GenEval, DPG-Bench 비교에 포함된다.
 
 ---
