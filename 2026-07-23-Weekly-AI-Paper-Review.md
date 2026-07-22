@@ -1,63 +1,65 @@
 # Weekly AI Paper Review - 2026-07-23
 
-> Auto-generated on 2026-07-23 00:40 UTC
+> Auto-generated on 2026-07-23 00:55 UTC
 
 ---
 
-## 1. RynnBrain 1.1: Towards More Capable and Generalizable Embodied Foundation Model
+## 1. TimeLens2: Generalist Video Temporal Grounding with Multimodal LLMs
 
-- **arXiv**: [2607.17977](https://arxiv.org/abs/2607.17977)
-- **PDF**: [Link](https://arxiv.org/pdf/2607.17977.pdf)
-- **HuggingFace Upvotes**: 180
+- **arXiv**: [2607.17423](https://arxiv.org/abs/2607.17423)
+- **PDF**: [Link](https://arxiv.org/pdf/2607.17423.pdf)
+- **HuggingFace Upvotes**: 154
 
 ### 한줄 요약
-RynnBrain 1.1은 3D 공간 이해와 접촉점 예측을 강화한 체화 파운데이션 모델로, 실제 로봇 제어용 Vision-Language-Action 모델까지 연결해 다양한 로봇에서 높은 조작 성능을 보였다.
+TimeLens2는 긴 영상에서 질의의 근거가 되는 단일·다중 시간 구간을 더 정확히 찾기 위해 고품질 검증 데이터와 temporal Wasserstein 보상을 결합한 범용 비디오 시간적 근거화 모델이다.
 
 ### 연구 배경 및 동기
-기존 멀티모달 대형 언어 모델은 이미지·비디오 질의응답에는 강하지만, 로봇이 실제 세계에서 행동하려면 3D 구조, 시점 변화, 물체의 조작 가능 영역, 언어 지시와 물리 좌표의 정합까지 이해해야 한다. RynnBrain 1.0은 체화 이해와 계획을 통합했지만, 조작 정책에 직접 유용한 표현과 다양한 로봇 형태로의 전이 가능성은 충분히 검증되지 않았다. 이 논문은 “체화 사전학습이 실제 VLA 정책의 좋은 초기화가 되는가”를 핵심 질문으로 삼는다.
+기존 비디오 멀티모달 대형 언어 모델은 “무엇이 일어났는가”를 설명할 수 있지만, 그 근거가 영상의 “언제” 등장하는지는 정확히 제시하지 못한다. 특히 긴 영상에서는 관련 장면이 짧고 드물며, 여러 번 반복되거나 비슷한 방해 장면이 많아 단일 전역 주석만으로는 경계 오류와 누락이 쉽게 발생한다. 저자들은 시간 구간을 답변의 출처처럼 다루는 범용 temporal grounding 문제를 해결하고자 한다.
 
 ### 핵심 방법론
-RynnBrain 1.1은 Qwen3.5 기반 디코더 전용 Vision-Language 모델이며 2B, 9B, 122B-A10B 규모로 학습된다. 이미지, 다중 시점 이미지, 비디오를 공통 토큰 시퀀스로 처리하고, 텍스트뿐 아니라 박스, 점, 궤적을 자기회귀 방식으로 생성한다. 새롭게 3D grounding을 추가해 단일 이미지와 카메라 내부 파라미터로 3D 박스의 중심, 크기, 회전값을 예측한다. 또한 기존 grasp rectangle 대신 접촉 중심점과 그리퍼 평면 회전각으로 파지를 표현해 로봇 행동과 더 직접적으로 연결한다. RynnBrain-VLA는 81차원 통합 행동 공간을 정의하고, 로봇별 마스크로 사용 가능한 팔, 손, 그리퍼, 머리, 몸통 차원만 학습한다.
+TimeLens2의 핵심은 두 가지다. 첫째, TimeLens2-93K 데이터셋을 구축한다. 34,867개 YouTube 영상에서 장면 단위 캡션을 만들고, Kimi-K2.5로 질의와 후보 구간을 생성한 뒤, Qwen3-VL-30B-A3B와 TimeLens-8B가 독립적으로 재위치화를 수행한다. 두 모델의 시간 구간 합집합 IoU가 0.9를 넘고, Qwen3-VL-Embedding의 텍스트-비디오 유사도가 0.5 이상인 사례만 남긴다. 최종 데이터는 23,793개 영상, 93,232개 인스턴스이며, 이 중 12,091개는 다중 구간이다.
+
+둘째, 지도 미세조정 뒤 GRPO를 사용해 구간 수준 보상을 최적화한다. 기존 temporal IoU는 예측과 정답이 겹치지 않으면 모두 0점이라 가까운 오답과 먼 오답을 구분하지 못한다. TimeLens2는 예측 구간과 정답 구간을 시간축 위의 균일 분포로 보고 1차원 Wasserstein 거리를 계산해, 겹치지 않는 예측에도 “얼마나 가까운가”에 따른 조밀한 학습 신호를 준다.
 
 ### 주요 결과
-체화 인지·위치추정 벤치마크에서 모델 크기 증가에 따라 성능이 상승했다. 122B-A10B는 VSI-Bench 75.0, MMSI 52.0, MindCube 89.6, RefSpatial-Bench 79.1, RynnBrain-Grounding 86.6을 기록해 다수 공개·상용 모델을 앞섰다. 3D grounding에서는 SUN RGB-D에서 2B가 AP@15 34.28, 9B가 41.12를 달성했고, WildDet3D-Bench에서는 9B가 AP3D 23.44로 전문 WildDet3D 검출기 22.6을 넘었다. 실제 로봇 평가에서 RynnBrain-VLA는 Qwen-Based-VLA 대비 평균 과정 점수 68.33%→91.28%, 최종 성공률 60.00%→86.67%로 향상됐다. 다중 과제·다중 로봇 공동학습은 성공률을 91.67%까지 높였다.
+7개 벤치마크 평균 mIoU에서 TimeLens2-2B, 4B, 8B는 각각 44.5, 47.7, 48.0을 기록했다. 이는 Qwen3-VL 백본 대비 각각 +14.2, +13.0, +18.1점 향상이다. TimeLens2-4B는 Qwen3.5-397B-A17B보다 평균 7.5점 높고, VUE-TR에서 Qwen3-VL-4B 대비 +19.6점, VUE-TR-V2에서 +27.8점을 얻었다. Wasserstein 보상은 tIoU만 사용할 때 평균 mIoU 47.0을 47.7로 올렸고, all-zero tIoU GRPO 그룹의 75.8%에 유효한 상대 보상 신호를 제공했다.
 
 ### 한계점 및 향후 연구
-접촉점 예측은 표준 정량 지표가 없어 주로 정성 평가에 의존한다. 3D grounding은 2B와 9B 중심으로만 제공되며, 대규모 3D 데이터에는 단안 추정 기반 노이즈가 남아 있다. 실제 로봇 실험도 과제 수와 시행 횟수가 제한적이다. 향후에는 장기 기억, 월드 모델링, 능동 지각, 폐루프 계획을 결합한 범용 체화 에이전트로 확장하는 것이 핵심 방향이다.
+데이터 구축은 여러 강력한 모델의 주석과 검증에 의존하므로 비용이 크고, 주석 모델들이 공유하는 편향이나 의미 오류를 완전히 제거하기 어렵다. 또한 평가는 주로 시각 프레임 기반이며, 오디오·자막 등 추가 단서가 있는 실제 영상 검색 환경까지 충분히 다루지는 못한다. 향후에는 더 저비용의 주석 파이프라인, 오디오·자막 통합, 더 긴 영상과 실시간 스트리밍 환경으로 확장할 필요가 있다.
 
 ### 실무 적용 가능성
-물류 피킹, 가정용 서비스 로봇, 양팔 조작, 휴머노이드 제어처럼 물체의 위치·방향·접촉점을 동시에 이해해야 하는 분야에 유용하다. 특히 통합 행동 공간은 서로 다른 로봇 데이터를 한 정책에 섞어 학습할 수 있게 해, 로봇 플랫폼별 모델을 따로 만드는 비용을 줄일 가능성이 크다.
+영상 검색, 미디어 아카이브, 보안 관제, 스포츠 분석, 교육 영상 탐색, 회의 녹화 검색 등에 바로 활용 가능하다. 단순 요약이 아니라 근거 시간 구간을 함께 반환하므로 사용자가 결과를 검증할 수 있고, 반복 등장 장면을 모두 찾는 멀티스팬 검색에도 적합하다.
 
 ### 관련 논문
-RynnBrain: Open Embodied Foundation Models, π0/π0.5 Vision-Language-Action 모델, WildDet3D: Scaling Promptable 3D Detection in the Wild가 핵심 비교·참조 연구다.
+TimeChat, VTimeLLM, TimeLens는 비디오 MLLM의 시간 인식과 grounding 학습을 다룬 선행 연구다. MUSEG는 다중 구간 grounding을 위한 NGIoU 보상을 제안했으나, TimeLens2는 매칭 없는 Wasserstein 보상으로 분절 문제를 완화한다. Charades-STA, ActivityNet Captions, QVHighlights, Ego4D-NLQ는 주요 비교 벤치마크로 사용되었다.
 
 ---
 
-## 2. VideoChat3: Fully Open Video MLLM for Efficient and Generalist Video Understanding
+## 2. RAGU: A Multi-Step GraphRAG Engine with a Compact Domain-Adapted LLM
 
-- **arXiv**: [2607.14935](https://arxiv.org/abs/2607.14935)
-- **PDF**: [Link](https://arxiv.org/pdf/2607.14935.pdf)
-- **HuggingFace Upvotes**: 163
+- **arXiv**: [2607.11683](https://arxiv.org/abs/2607.11683)
+- **PDF**: [Link](https://arxiv.org/pdf/2607.11683.pdf)
+- **HuggingFace Upvotes**: 135
 
 ### 한줄 요약
-VideoChat3는 4B 규모만으로 일반 영상, 장기 영상, 스트리밍 영상 이해를 모두 다루도록 설계된 완전 공개형 Video Multimodal Large Language Model이다.
+RAGU는 지식그래프 구축을 “추출 후 통합”의 다단계 파이프라인으로 분리하고, 7B 도메인 적응 모델 Meno-Lite-0.1로 대형 모델급 GraphRAG 성능을 낮은 비용에 달성한 시스템이다.
 
 ### 연구 배경 및 동기
-기존 Video MLLM은 짧은 영상, 장기 영상, 스트리밍 상호작용 중 특정 영역에 치우치거나, 프레임을 독립 이미지처럼 처리해 시각 토큰 수가 급증하는 문제가 있다. 또한 모델 가중치만 공개하고 학습 코드, 데이터, 구축 파이프라인은 닫혀 있는 경우가 많아 재현성이 낮다. 이 논문은 효율성, 범용성, 완전 공개성을 동시에 만족하는 영상 중심 기반 모델을 목표로 한다.
+기존 GraphRAG는 문서를 한 번에 엔티티와 관계로 추출하는 방식이 많아 중복 엔티티, 잘못된 관계, 취약한 검색 품질 문제가 발생한다. 또한 그래프 구축 품질을 위해 GPT-4급 대형 모델에 의존하는 경우가 많아 비용과 배포 부담이 크다. 저자들은 RAG 파이프라인 내부의 모델이 필요한 능력은 방대한 세계지식보다 문맥 이해, 정보 추출, 요약 같은 언어 능력이라고 보고, 작은 모델로도 충분히 고품질 그래프를 만들 수 있음을 보이려 한다.
 
 ### 핵심 방법론
-핵심은 Inflated 3D Vision Transformer(I3D-ViT)와 Adaptive Frame Resolution이다. I3D-ViT는 이미지용 Vision Transformer를 3차원 시공간 주의 구조로 확장해, 연속 프레임을 T개 단위 청크로 묶고 청크 내부에서 공간과 시간을 함께 모델링한다. 이후 시간축 풀링과 2×2 공간 병합을 적용해 기본 설정 T=4에서 약 16배 시공간 압축을 달성한다. 스트리밍에서는 모델이 `Silence`, `Standby`, `Response` 상태 토큰을 예측하고, 다음 입력 해상도를 224² 또는 448² 픽셀 예산으로 동적으로 조절한다. 데이터 측면에서는 VideoChat3-Academic2M, LV116K, OL617K를 구축해 총 약 300만 개 고품질 멀티모달 지시 데이터를 제공한다.
+RAGU는 6단계 그래프 구축 파이프라인을 사용한다. 먼저 문서를 청크로 나누고, NEREL 스키마의 29개 엔티티 유형과 49개 관계 유형에 맞춰 엔티티 추출과 관계 추출을 2단계로 분리한다. 관계 추출 시 출발·도착 엔티티가 검증된 엔티티 집합에 반드시 포함되도록 제한해 잘못된 연결을 줄인다. 이후 같은 이름과 유형의 엔티티를 묶고, 중복이 많은 경우 DBSCAN 클러스터링과 LLM 요약으로 통합한다. 정제된 그래프에는 Leiden 커뮤니티 탐지를 적용하고, 커뮤니티별 구조화 요약을 생성한다. 검색은 LocalSearch, GlobalSearch, NaiveSearch, MixSearch, QueryPlanEngine을 제공한다.
 
 ### 주요 결과
-VideoChat3-4B는 Qwen3-VL-4B와 직접 비교 가능한 19개 지표 중 18개에서 개선됐다. MotionBench 61.7, TempCompass 75.6을 기록했고, MMVU는 +5.9, TimeLens 세 분할은 +9.7/+6.4/+8.3, VUE-TR v1/v2는 +15.0/+20.6 향상됐다. 스트리밍에서는 ODVBench 72.3으로 StreamForest보다 12.4점 높고, OVO-Timing 평균 F1은 35.5로 Em-Garde보다 4.5점 높다. 효율성도 두드러져 2048프레임 입력에서 Qwen3-VL 대비 지연시간을 44.449초에서 20.412초로 줄이고, FLOPs를 15.150에서 5.738×10¹⁵로 낮췄다.
+Meno-Lite-0.1은 7B 모델임에도 지식그래프 구축 벤치마크에서 조화평균 0.468을 기록해 Qwen2.5-32B의 0.416보다 12.5% 높았다. 특히 관계 추출 F1은 0.347로 Qwen2.5-32B의 0.239를 크게 앞섰다. GraphRAG-Bench Medical에서 RAGU는 모든 factoid 단계에서 Evidence Recall 최고치를 달성했으며, 최대 0.84로 경쟁 시스템의 0.76 이하보다 높았다. Answer Correctness는 단순 사실 검색에서 HippoRAG 2가 72.4로 RAGU 54.2보다 높았지만, Creative Generation에서는 RAGU가 59.0으로 HippoRAG 2의 56.9를 앞섰고 Faithfulness도 34.2 대 26.6으로 우세했다. BioASQ에서는 간결 답변 조건에서 RAGU가 AC 72.9로 HippoRAG 2의 72.4와 동급 이상이었다.
 
 ### 한계점 및 향후 연구
-데이터 합성에 Qwen3-VL-235B-A22B 같은 강한 모델을 사용하므로 생성 주석의 편향이나 환각 가능성이 남아 있다. 또한 4B 모델 기준 성능은 강하지만, Gemini 2.5 Pro 같은 최상위 폐쇄형 모델과의 격차는 일부 벤치마크에서 존재한다. 향후에는 더 엄밀한 인간 검증, 도메인 특화 스트리밍 평가, 장시간 실시간 추론 안정성 검증이 필요하다.
+언어 능력과 세계지식의 스케일링 차이에 대한 근거는 Qwen2.5 계열과 일부 과제에 기반하므로 일반 법칙으로 보기 어렵다. Meno-Lite-0.1은 독립 지식베이스가 아니라 문맥 기반 추출 모델이며, 32K 토큰을 넘는 장문 다중 홉 추론에서는 성능 저하가 있다. 기본 NetworkX 백엔드는 수백만 노드 규모에 적합하지 않아 Neo4j 같은 그래프 데이터베이스 어댑터가 필요하다. 또한 NEREL 스키마가 러시아어 뉴스 도메인에 맞춰져 있어 다른 언어·산업 도메인에는 스키마 적응이 필요하다.
 
 ### 실무 적용 가능성
-감시 영상 요약, 스포츠 하이라이트 감지, 온라인 강의·회의 분석, 자율주행 영상 모니터링, 실시간 고객 지원형 영상 에이전트에 활용 가능하다. 특히 평상시 저해상도로 감시하다가 중요한 순간만 고해상도로 처리하는 구조는 비용 민감한 실시간 서비스에 적합하다.
+RAGU는 단일 GPU에서 실행 가능하고 `pip install graph_ragu`로 설치할 수 있어 기업 내부 문서 검색, 의료·법률 문서 요약, 연구 지식베이스, 장문 보고서 질의응답에 적합하다. 특히 단일 사실 조회보다 여러 문서를 종합해야 하는 요약형·분석형 QA에서 강점이 크다. 색인 비용도 10만 문서 기준 상용 API 방식 약 10,000달러 대비 로컬 GPU 약 100달러 수준으로 제시되어 비용 민감한 조직에 유리하다.
 
 ### 관련 논문
-주요 비교·관련 연구로는 Qwen3-VL, Molmo2, LLaVA-Video가 있다. 또한 장기 영상 효율화 측면에서는 VideoChat-Flash, LongVU, VideoXL-2와 연결된다.
+주요 비교 대상은 Microsoft GraphRAG의 “From Local to Global”, LightRAG, HippoRAG 2이다. 기반 RAG 연구로는 Lewis et al.의 Retrieval-Augmented Generation, 평가 측면에서는 GraphRAG-Bench와 MuSiQue가 중요하게 사용되었다.
 
 ---
