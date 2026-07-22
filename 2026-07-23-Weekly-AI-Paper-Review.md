@@ -1,63 +1,63 @@
 # Weekly AI Paper Review - 2026-07-23
 
-> Auto-generated on 2026-07-23 00:34 UTC
+> Auto-generated on 2026-07-23 00:40 UTC
 
 ---
 
-## 1. Harness Handbook: Making Evolving Agent Harnesses Readable,Navigable, and Editable
+## 1. RynnBrain 1.1: Towards More Capable and Generalizable Embodied Foundation Model
 
-- **arXiv**: [2607.13285](https://arxiv.org/abs/2607.13285)
-- **PDF**: [Link](https://arxiv.org/pdf/2607.13285.pdf)
-- **HuggingFace Upvotes**: 209
+- **arXiv**: [2607.17977](https://arxiv.org/abs/2607.17977)
+- **PDF**: [Link](https://arxiv.org/pdf/2607.17977.pdf)
+- **HuggingFace Upvotes**: 180
 
 ### 한줄 요약
-Harness Handbook는 에이전트 하네스의 “행동”과 실제 구현 위치를 연결하는 계층적 문서 표현으로, 코딩 에이전트가 수정해야 할 코드 위치를 더 정확하고 적은 토큰으로 찾게 한다.
+RynnBrain 1.1은 3D 공간 이해와 접촉점 예측을 강화한 체화 파운데이션 모델로, 실제 로봇 제어용 Vision-Language-Action 모델까지 연결해 다양한 로봇에서 높은 조작 성능을 보였다.
 
 ### 연구 배경 및 동기
-현대 인공지능 에이전트의 성능은 기초 모델뿐 아니라 프롬프트 구성, 상태 관리, 도구 호출, 실행 흐름을 담당하는 하네스에 크게 의존한다. 그러나 실제 하네스는 여러 파일, 함수, 실행 단계, 공유 상태에 걸쳐 행동이 분산되어 있어 “무엇을 바꾸고 싶은지”라는 자연어 요청을 “어디를 수정해야 하는지”로 매핑하기 어렵다. 저자들은 이를 행동 지역화, 즉 특정 행동을 구현하는 모든 코드 위치를 찾는 문제로 정의하고, 하네스 진화의 핵심 병목으로 본다.
+기존 멀티모달 대형 언어 모델은 이미지·비디오 질의응답에는 강하지만, 로봇이 실제 세계에서 행동하려면 3D 구조, 시점 변화, 물체의 조작 가능 영역, 언어 지시와 물리 좌표의 정합까지 이해해야 한다. RynnBrain 1.0은 체화 이해와 계획을 통합했지만, 조작 정책에 직접 유용한 표현과 다양한 로봇 형태로의 전이 가능성은 충분히 검증되지 않았다. 이 논문은 “체화 사전학습이 실제 VLA 정책의 좋은 초기화가 되는가”를 핵심 질문으로 삼는다.
 
 ### 핵심 방법론
-제안 방법은 Harness Handbook와 Behavior-Guided Progressive Disclosure, 즉 행동 유도 점진 공개로 구성된다. Handbook는 L1 시스템 개요, L2 컴포넌트 개요, L3 구현 단위 상세의 3단계 문서 트리와, 단계 간 공유 상태를 추적하는 상태 레지스터 뷰로 이루어진다. 구축 과정은 정적 프로그램 분석으로 함수, 파일, 호출 그래프, 외부 경계, 소스 위치를 추출한 뒤, 대규모 언어 모델을 이용해 이를 실행 단계 중심으로 조직한다. 이후 BGPD는 요청과 관련된 실행 단계부터 찾고, 공유 상태와 호출 관계를 따라 후보 구현 위치를 확장한 뒤, 현재 저장소에서 실제 소스 위치를 재검증한다.
+RynnBrain 1.1은 Qwen3.5 기반 디코더 전용 Vision-Language 모델이며 2B, 9B, 122B-A10B 규모로 학습된다. 이미지, 다중 시점 이미지, 비디오를 공통 토큰 시퀀스로 처리하고, 텍스트뿐 아니라 박스, 점, 궤적을 자기회귀 방식으로 생성한다. 새롭게 3D grounding을 추가해 단일 이미지와 카메라 내부 파라미터로 3D 박스의 중심, 크기, 회전값을 예측한다. 또한 기존 grasp rectangle 대신 접촉 중심점과 그리퍼 평면 회전각으로 파지를 표현해 로봇 행동과 더 직접적으로 연결한다. RynnBrain-VLA는 81차원 통합 행동 공간을 정의하고, 로봇별 마스크로 사용 가능한 팔, 손, 그리퍼, 머리, 몸통 차원만 학습한다.
 
 ### 주요 결과
-실험은 두 오픈소스 하네스인 Terminus-2와 Codex에서 각각 30개 수정 요청으로 수행됐다. Handbook-Assisted 방식은 전체 계획 승률을 Codex에서 28.3%에서 38.3%로, Terminus-2에서 26.7%에서 45.6%로 높였다. 동시에 평균 플래너 토큰 사용량은 Codex에서 0.102M에서 0.089M으로 12.7%, Terminus-2에서 0.058M에서 0.053M으로 8.6% 감소했다. 참조 계획 대비 위치 예측에서도 모든 24개 Recall, Precision, F1 비교가 개선됐으며, F1 향상 폭은 5.0~18.8점이었다. 완전 실패율을 뜻하는 Wrong도 최대 25.9점 감소했다.
+체화 인지·위치추정 벤치마크에서 모델 크기 증가에 따라 성능이 상승했다. 122B-A10B는 VSI-Bench 75.0, MMSI 52.0, MindCube 89.6, RefSpatial-Bench 79.1, RynnBrain-Grounding 86.6을 기록해 다수 공개·상용 모델을 앞섰다. 3D grounding에서는 SUN RGB-D에서 2B가 AP@15 34.28, 9B가 41.12를 달성했고, WildDet3D-Bench에서는 9B가 AP3D 23.44로 전문 WildDet3D 검출기 22.6을 넘었다. 실제 로봇 평가에서 RynnBrain-VLA는 Qwen-Based-VLA 대비 평균 과정 점수 68.33%→91.28%, 최종 성공률 60.00%→86.67%로 향상됐다. 다중 과제·다중 로봇 공동학습은 성공률을 91.67%까지 높였다.
 
 ### 한계점 및 향후 연구
-평가는 계획 품질과 위치 찾기에 초점을 두며, 실제 코드 수정 후 장기 유지보수 효과나 대규모 프로덕션 환경의 운영 비용은 충분히 검증되지 않았다. 또한 Handbook 생성과 갱신 과정 일부가 대규모 언어 모델 판단에 의존하므로, 잘못된 행동 분류나 오래된 문서가 성능을 떨어뜨릴 수 있다. 저자들은 향후 Handbook을 행동 메모리로 활용해 지역화, 계획, 실행, 재동기화를 자동 순환하는 자기 진화 하네스로 확장하려 한다.
+접촉점 예측은 표준 정량 지표가 없어 주로 정성 평가에 의존한다. 3D grounding은 2B와 9B 중심으로만 제공되며, 대규모 3D 데이터에는 단안 추정 기반 노이즈가 남아 있다. 실제 로봇 실험도 과제 수와 시행 횟수가 제한적이다. 향후에는 장기 기억, 월드 모델링, 능동 지각, 폐루프 계획을 결합한 범용 체화 에이전트로 확장하는 것이 핵심 방향이다.
 
 ### 실무 적용 가능성
-복잡한 코딩 에이전트, 사내 자동화 에이전트, 도구 호출 기반 업무 에이전트의 유지보수에 유용하다. 특히 신규 기능 추가, 숨은 실행 경로 수정, 여러 모듈에 걸친 정책 변경, 회귀 영향 분석, 온보딩 문서화에 적용 가능하다.
+물류 피킹, 가정용 서비스 로봇, 양팔 조작, 휴머노이드 제어처럼 물체의 위치·방향·접촉점을 동시에 이해해야 하는 분야에 유용하다. 특히 통합 행동 공간은 서로 다른 로봇 데이터를 한 정책에 섞어 학습할 수 있게 해, 로봇 플랫폼별 모델을 따로 만드는 비용을 줄일 가능성이 크다.
 
 ### 관련 논문
-주요 관련 연구로는 하네스를 실행 가능한 상태 기반 소프트웨어 계층으로 본 **Code as Agent Harness**, 에이전트 소프트웨어 개발 플랫폼 **OpenHands**, 저장소 탐색 능력을 평가한 **SWE-Explore**가 있다.
+RynnBrain: Open Embodied Foundation Models, π0/π0.5 Vision-Language-Action 모델, WildDet3D: Scaling Promptable 3D Detection in the Wild가 핵심 비교·참조 연구다.
 
 ---
 
-## 2. LongStraw: Long-Context RL Beyond 2M Tokens under a Fixed GPU Budget
+## 2. VideoChat3: Fully Open Video MLLM for Efficient and Generalist Video Understanding
 
-- **arXiv**: [2607.14952](https://arxiv.org/abs/2607.14952)
-- **PDF**: [Link](https://arxiv.org/pdf/2607.14952.pdf)
-- **HuggingFace Upvotes**: 188
+- **arXiv**: [2607.14935](https://arxiv.org/abs/2607.14935)
+- **PDF**: [Link](https://arxiv.org/pdf/2607.14935.pdf)
+- **HuggingFace Upvotes**: 163
 
 ### 한줄 요약
-LongStraw는 긴 프롬프트를 미분 그래프로 보존하지 않고 “resident state”로만 남긴 뒤 응답 구간만 재실행해, 고정 GPU 예산에서 200만 토큰 이상 문맥의 강화학습 후처리를 가능하게 한 시스템이다.
+VideoChat3는 4B 규모만으로 일반 영상, 장기 영상, 스트리밍 영상 이해를 모두 다루도록 설계된 완전 공개형 Video Multimodal Large Language Model이다.
 
 ### 연구 배경 및 동기
-최근 추론 시스템은 백만 토큰급 문맥을 지원하지만, 강화학습 후처리(Reinforcement Learning post-training)는 보통 256K 이하 문맥에 머문다. 특히 에이전트는 관찰, 도구 출력, 문서, 이전 결정이 누적되어 긴 이력이 필요하다. 그러나 GRPO(Group Relative Policy Optimization)는 하나의 긴 프롬프트에 대해 여러 응답을 채점하고 역전파해야 하므로, 전체 프롬프트 활성값을 보존하면 GPU 메모리가 병목이 된다.
+기존 Video MLLM은 짧은 영상, 장기 영상, 스트리밍 상호작용 중 특정 영역에 치우치거나, 프레임을 독립 이미지처럼 처리해 시각 토큰 수가 급증하는 문제가 있다. 또한 모델 가중치만 공개하고 학습 코드, 데이터, 구축 파이프라인은 닫혀 있는 경우가 많아 재현성이 낮다. 이 논문은 효율성, 범용성, 완전 공개성을 동시에 만족하는 영상 중심 기반 모델을 목표로 한다.
 
 ### 핵심 방법론
-LongStraw의 핵심은 프롬프트를 `no_grad`로 한 번 처리하고, 이후 응답 토큰 계산에 필요한 모델 고유 상태만 저장하는 것이다. 이를 resident state라 부르며, Qwen에서는 GDN(Gated DeltaNet) recurrent state와 context-parallel KV page를, GLM에서는 CPU resident MLA(Multi-head Latent Attention)/DSA(Dynamic Sparse Attention) page와 IndexShare 메타데이터를 저장한다. 학습 시에는 old/reference policy 채점은 그래프 없이 수행하고, current policy 응답 하나만 autograd로 재구성해 역전파한다. 그룹 내 응답은 직렬 replay하므로 메모리는 그룹 크기 G가 아니라 “가장 큰 응답 그래프 하나”에 주로 좌우된다.
+핵심은 Inflated 3D Vision Transformer(I3D-ViT)와 Adaptive Frame Resolution이다. I3D-ViT는 이미지용 Vision Transformer를 3차원 시공간 주의 구조로 확장해, 연속 프레임을 T개 단위 청크로 묶고 청크 내부에서 공간과 시간을 함께 모델링한다. 이후 시간축 풀링과 2×2 공간 병합을 적용해 기본 설정 T=4에서 약 16배 시공간 압축을 달성한다. 스트리밍에서는 모델이 `Silence`, `Standby`, `Response` 상태 토큰을 예측하고, 다음 입력 해상도를 224² 또는 448² 픽셀 예산으로 동적으로 조절한다. 데이터 측면에서는 VideoChat3-Academic2M, LV116K, OL617K를 구축해 총 약 300만 개 고품질 멀티모달 지시 데이터를 제공한다.
 
 ### 주요 결과
-Qwen3.6-27B는 8개 H20 GPU에서 정확 attention 기반 response-only GRPO를 2,097,152 positions에서 G=2와 G=8 모두 완료했다. G=2는 5,198.780초, peak 97.503GB였고, G=8은 6,785.225초, peak 97.711GB로 그룹을 4배 늘려도 peak 메모리는 0.208GB만 증가했다. 또한 4,456,448 positions에서 하나의 resident prefix로 G=8 optimizer cycle 8회를 수행해 총 64회 replay를 83.894GB/rank에서 완료했다. GLM-5.2는 32개 H20 GPU에서 2M 실행을 78개 layer 전체와 두 번의 backward pass까지 완료했다.
+VideoChat3-4B는 Qwen3-VL-4B와 직접 비교 가능한 19개 지표 중 18개에서 개선됐다. MotionBench 61.7, TempCompass 75.6을 기록했고, MMVU는 +5.9, TimeLens 세 분할은 +9.7/+6.4/+8.3, VUE-TR v1/v2는 +15.0/+20.6 향상됐다. 스트리밍에서는 ODVBench 72.3으로 StreamForest보다 12.4점 높고, OVO-Timing 평균 F1은 35.5로 Em-Garde보다 4.5점 높다. 효율성도 두드러져 2048프레임 입력에서 Qwen3-VL 대비 지연시간을 44.449초에서 20.412초로 줄이고, FLOPs를 15.150에서 5.738×10¹⁵로 낮췄다.
 
 ### 한계점 및 향후 연구
-논문은 명확히 “response-only execution”을 주장하며, 전체 시퀀스 gradient equivalence를 증명하지 않는다. Qwen CP8에서는 dQ는 all-reduce되지만 K/V adapter gradient의 replica equivalence가 완전히 검증되지 않았다. GLM의 과거 2M 실행은 CP-local sparse selection을 사용했고, 최신 global DSA 구현은 아직 2M에서 재실행되지 않았다. 또한 합성 토큰과 통제된 reward를 사용했으므로 실제 장기 에이전트 성능 향상 검증이 필요하다.
+데이터 합성에 Qwen3-VL-235B-A22B 같은 강한 모델을 사용하므로 생성 주석의 편향이나 환각 가능성이 남아 있다. 또한 4B 모델 기준 성능은 강하지만, Gemini 2.5 Pro 같은 최상위 폐쇄형 모델과의 격차는 일부 벤치마크에서 존재한다. 향후에는 더 엄밀한 인간 검증, 도메인 특화 스트리밍 평가, 장시간 실시간 추론 안정성 검증이 필요하다.
 
 ### 실무 적용 가능성
-장문 문서 기반 에이전트, 코드베이스 탐색 에이전트, 장기 대화형 업무 자동화처럼 이력이 수백만 토큰까지 커지는 RL fine-tuning에 유용하다. 특히 GPU 수를 늘리지 않고 긴 문맥 후처리를 시도할 수 있어, 비용 제약이 큰 산업 환경에서 prefix reuse와 refresh 정책을 결합한 학습 파이프라인으로 활용 가능하다.
+감시 영상 요약, 스포츠 하이라이트 감지, 온라인 강의·회의 분석, 자율주행 영상 모니터링, 실시간 고객 지원형 영상 에이전트에 활용 가능하다. 특히 평상시 저해상도로 감시하다가 중요한 순간만 고해상도로 처리하는 구조는 비용 민감한 실시간 서비스에 적합하다.
 
 ### 관련 논문
-주요 비교 축은 GRPO의 기반인 DeepSeekMath/Shao et al. 2024, 장문 추론 KV 관리를 제시한 vLLM/Kwon et al. 2023, 메모리 효율 attention의 기반인 FlashAttention/Dao et al. 2022이다. 또한 Ring Attention, DeepSpeed-Ulysses, OOMB와도 긴 문맥 학습 시스템 관점에서 연결된다.
+주요 비교·관련 연구로는 Qwen3-VL, Molmo2, LLaVA-Video가 있다. 또한 장기 영상 효율화 측면에서는 VideoChat-Flash, LongVU, VideoXL-2와 연결된다.
 
 ---
