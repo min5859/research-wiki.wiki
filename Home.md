@@ -2,6 +2,8 @@ Welcome to the research-wiki wiki!
 
 ## Weekly Reviews
 
+- [2026-12-04 Weekly Review](2026-12-04-Weekly-AI-Paper-Review)
+
 - [2026-12-03 Weekly Review](2026-12-03-Weekly-AI-Paper-Review)
 
 - [2026-12-02 Weekly Review](2026-12-02-Weekly-AI-Paper-Review)
